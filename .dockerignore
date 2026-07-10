@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.vscode
+bin
+obj
+**/bin
+**/obj
+Dockerfile
+README.md
+*.user
+*.suo
+*.cache
+.env

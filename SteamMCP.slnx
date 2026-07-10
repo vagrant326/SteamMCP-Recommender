@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SteamMCP.Application/SteamMCP.Application.csproj" />
+  <Project Path="SteamMCP.Domain/SteamMCP.Domain.csproj" />
+  <Project Path="SteamMCP.Host.Stdio/SteamMCP.Host.Stdio.csproj" />
+  <Project Path="SteamMCP.Infrastructure.Steam/SteamMCP.Infrastructure.Steam.csproj" />
+</Solution>

@@ -1,0 +1,25 @@
+# Build outputs
+bin/
+obj/
+/packages/
+*.user
+*.suo
+*.cache
+
+# IDE / editor
+.idea/
+.vscode/
+riderModule.iml
+/_ReSharper.Caches/
+
+# AI assistant local files
+.github/memories/
+
+# Secrets and local environment
+.env
+.env.*
+
+# Local-only working docs
+docs/project-discovery.md
+docs/proposed-architecture.md
+docs/docker-stdio-setup.md
