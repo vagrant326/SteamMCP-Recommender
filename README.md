@@ -28,15 +28,15 @@ The agent's constraints (never invent Steam data, never recommend an owned game,
 
 | Tool | Description | Needs API key |
 |---|---|---|
-| `steam_resolve_profile_to_steamid64` | Normalizes a vanity ID, profile URL, or steamId64 into a canonical steamId64 | Yes |
+| `steam_resolve_profile_to_steamid64` | Normalizes a vanity ID, profile URL, or steamId64 into a canonical steamId64 | Only for vanity IDs / `/id/` URLs |
 | `steam_get_player_summary` | Player summary (name, avatar, status, visibility) | Yes |
 | `steam_get_owned_games` | Owned games sorted by playtime, paginated (max 100 per call) | Yes |
-| `steam_get_wishlist` | Public wishlist slice, paginated (max 100 per call) | Yes |
+| `steam_get_wishlist` | Public wishlist slice, paginated (max 100 per call) | No |
 | `steam_get_recently_played_games` | Games played in the last two weeks | Yes |
 | `steam_get_profile_data_availability` | Reports which data is public/private for a profile | Yes |
 | `steam_search_store_apps` | Text search over the Steam store catalog (max 50 results) | Yes |
 | `steam_search_store_apps_by_tags` | Store search filtered by Steam tag IDs, optional text query | No |
-| `steam_get_store_app_metadata` | Compact store metadata (price, genres, release date) for up to 25 appIds | No |
+| `steam_get_store_app_metadata` | Compact store metadata (genres, categories, tags, developers, free-to-play) for up to 25 appIds | No |
 
 Every tool returns a consistent envelope:
 
@@ -44,14 +44,14 @@ Every tool returns a consistent envelope:
 {
   "status": "ok | blocked",
   "steamId": "76561198000000000",
-  "toolType": "get_owned_games",
+  "toolType": "steam_get_owned_games",
   "summary": "Human-readable summary of the result.",
   "data": { },
-  "reasonCode": "profile_private"
+  "reasonCode": "owned_games_hidden"
 }
 ```
 
-`blocked` responses carry a machine-readable `reasonCode` (e.g. `profile_private`, `owned_games_hidden`, `invalid_steam_id`, `rate_limited`, `insufficient_data`) instead of throwing errors, so the assistant can explain *why* data is unavailable.
+`data` is present only on `ok`, `reasonCode` only on `blocked`. `blocked` responses carry a machine-readable `reasonCode` (e.g. `user_not_found`, `owned_games_hidden`, `invalid_steam_id`, `rate_limited`, `insufficient_data`) instead of throwing errors, so the assistant can explain *why* data is unavailable.
 
 ## Requirements
 
@@ -65,9 +65,9 @@ All configuration is via environment variables:
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `STEAM_API_KEY` | Yes* | — | Steam Web API key. *Without it, tools that need it return `blocked` responses instead of crashing. |
-| `CACHE_ENABLED` | No | `true` | Enables in-memory response caching |
+| `CACHE_ENABLED` | No | `true` | Enables in-memory caching of the store app catalog and tag dictionary |
 | `CACHE_TTL_MINUTES` | No | `15` | Cache entry lifetime |
-| `STEAM_API_BASE_URL` | No | `https://api.steampowered.com/` | Override for testing/proxying |
+| `STEAM_API_BASE_URL` | No | `https://api.steampowered.com/` | Override for testing/proxying the key-authenticated Web API calls (store, community, and wishlist URLs are fixed) |
 
 ## Running
 
@@ -163,7 +163,7 @@ See [docs/solution-structure.md](docs/solution-structure.md) for layering conven
 
 - **Private profiles never error** — tools return `status: "blocked"` with a reason code describing what is hidden.
 - **Store endpoints are throttled** internally to stay polite to Steam's public endpoints.
-- **Responses are cached** in memory (15 min default) to reduce repeated upstream calls within a session.
+- **The store app catalog and tag dictionary are cached** in memory (15 min default). Profile, library, wishlist, and per-app store data are fetched fresh on every call.
 
 ## License
 
